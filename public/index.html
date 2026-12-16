@@ -3,116 +3,170 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>じゃんけんモンスターバトル</title>
 <style>
-:root{--ink:#22202e;--g:#ff4d4d;--c:#3d7bff;--p:#2fc55e;--bg:#ffe14d;--pink:#ff8fc7}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#22202e;--g:#ff4d4d;--c:#3d7bff;--p:#2fc55e;--bg:#ffe14d;--pink:#ff8fc7;--opc:#ff6b6b;--mec:#3d9bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 body{margin:0;font-family:"Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-weight:800;color:var(--ink);
- background:var(--bg) radial-gradient(#ffd000 18%,transparent 19%) 0 0/22px 22px;min-height:100vh;padding:env(safe-area-inset-top) 10px 30px}
-#app{max-width:480px;margin:0 auto}
+ background:var(--bg) radial-gradient(#ffd000 18%,transparent 19%) 0 0/22px 22px;min-height:100vh;padding:env(safe-area-inset-top) 10px 30px;touch-action:manipulation}
+#app{max-width:480px;margin:0 auto}input{-webkit-user-select:text;user-select:text}
 h1{font-size:30px;text-align:center;margin:22px 0 6px;transform:rotate(-2deg);text-shadow:3px 3px 0 #fff}
 .box{background:#fff;border:4px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:12px;margin:12px 0}
 input{font:inherit;width:100%;padding:12px;border:4px solid var(--ink);border-radius:12px;margin:5px 0 10px;font-size:18px}
 .big{font:inherit;font-size:19px;width:100%;padding:13px;border:4px solid var(--ink);border-radius:14px;background:var(--pink);box-shadow:4px 4px 0 var(--ink);color:var(--ink)}
-.big:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}.big:disabled{background:#ddd;box-shadow:none}
+.big:disabled{background:#ddd;box-shadow:none}
+/* ボタンを押した時のへこみ */
+.tap{cursor:pointer;transition:transform .05s,box-shadow .05s,filter .05s}
+.tap:active,.tap.pr{transform:translate(4px,4px)!important;box-shadow:0 0 0 var(--ink)!important;filter:brightness(.9)}
 .top{display:flex;justify-content:space-between;font-size:13px;margin-top:8px}
+.tm{height:22px;border:3px solid var(--ink);border-radius:12px;background:#fff;margin:6px 0;position:relative;overflow:hidden}
+.tm i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--p)}.tm b{position:relative;display:block;text-align:center;font-size:13px;line-height:16px}
+.who{display:flex;justify-content:space-between;align-items:center;color:#fff;border:4px solid var(--ink);border-radius:14px 14px 0 0;padding:6px 10px;font-size:15px;text-shadow:1px 1px 0 var(--ink);margin-top:10px;margin-bottom:-4px;position:relative;z-index:1}
+.who.op{background:var(--opc)}.who.me{background:var(--mec)}
+.vs{text-align:center;font-size:22px;margin:8px 0;text-shadow:2px 2px 0 #fff}
 .card{background:#fff;border:4px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:8px;position:relative}
+.who+.card{border-radius:0 0 16px 16px}
+.card.opc{background:#ffe3e3}.card.mec{background:#e0f0ff}
 .card.dead{filter:grayscale(1);opacity:.5}
 .nm{display:flex;justify-content:space-between;align-items:baseline;font-size:17px}.nm span{font-size:13px}
-.bar{height:12px;border:3px solid var(--ink);border-radius:8px;background:#fff;margin:3px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--p);transition:width .5s}
-.art{width:100%;max-width:150px;margin:0 auto;border:3px solid var(--ink);border-radius:12px;overflow:hidden;aspect-ratio:1}.art svg{display:block;width:100%;height:100%}
+.bar{height:12px;border:3px solid var(--ink);border-radius:8px;background:#fff;margin:3px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--p);transition:width .6s}
+.art{width:100%;max-width:150px;margin:0 auto;border:3px solid var(--ink);border-radius:12px;overflow:hidden;aspect-ratio:1;background:#fff}.art svg{display:block;width:100%;height:100%}
+.cp .cbody{display:flex;gap:8px;align-items:flex-start}.cp .art{width:36%;max-width:none;flex:none;margin:0}.cp .cinfo{flex:1;min-width:0}.cp .mv{font-size:13px;padding:5px 8px;margin:3px 0}.cp .tr{margin:0 0 4px}
 .tr{font-size:12px;margin:6px 0;background:#fff4b8;border-radius:8px;padding:4px 6px}
-.mv{display:flex;justify-content:space-between;color:#fff;border:3px solid var(--ink);border-radius:10px;padding:7px 10px;margin:4px 0;font-size:15px;text-shadow:1px 1px 0 var(--ink)}
-.mv em{font-style:normal}.mv.g{background:var(--g)}.mv.c{background:var(--c)}.mv.p{background:var(--p)}
-.mv.btn{box-shadow:3px 3px 0 var(--ink);font-size:17px;padding:11px 10px}.mv.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.mv{display:flex;justify-content:space-between;align-items:center;color:#fff;border:3px solid var(--ink);border-radius:10px;padding:7px 10px;margin:4px 0;font-size:15px;text-shadow:1px 1px 0 var(--ink)}
+.mv em{font-style:normal}.mv.g{background:var(--g)}.mv.c{background:var(--c)}.mv.p{background:var(--p)}.mv.sw{background:#8a5cf6}.mv.sw.off{opacity:.4}
+.mv.btn{box-shadow:4px 4px 0 var(--ink);font-size:17px;padding:12px 10px}.mv.sel{outline:5px solid #ffe14d;outline-offset:1px}
 .sp{font-size:12px;text-align:right}
-.row{display:flex;gap:8px;align-items:flex-start}.row>*{flex:1}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mini{cursor:pointer;font-size:12px}.mini .nm{font-size:14px}.mini.on{background:#fff4b8;transform:rotate(-1.5deg) scale(1.03)}
+.mini{font-size:12px}.mini .nm{font-size:14px}.mini.on{background:#fff4b8;transform:rotate(-1.5deg) scale(1.03)}
 .mini .ch{display:inline-block;color:#fff;border-radius:6px;padding:1px 5px;margin:1px;font-size:11px;border:2px solid var(--ink)}
-.badge{position:absolute;top:-10px;right:-8px;background:var(--pink);border:3px solid var(--ink);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:16px}
-.bench{display:flex;gap:6px;margin:8px 0}.bench button,.dot{font:inherit;flex:1;font-size:12px;border:3px solid var(--ink);border-radius:10px;background:#fff;padding:6px 2px}
-.bench button:disabled,.dot.x{opacity:.35}
-.log{background:#fff;border:4px dashed var(--ink);border-radius:14px;padding:8px;font-size:14px}
-.hands{font-size:34px;text-align:center}
-.ult{display:flex;align-items:center;gap:8px;justify-content:center;margin:8px 0;font-size:16px}
-.ult button{font:inherit;border:4px solid var(--ink);border-radius:30px;padding:8px 14px;background:#fff}.ult button.on{background:#ff9f1c;animation:p .5s infinite alternate}
+.badge{position:absolute;top:-10px;right:-8px;background:var(--pink);border:3px solid var(--ink);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:16px;z-index:2}
+.bench{display:flex;gap:6px;margin:6px 0}.dot{flex:1;font-size:12px;border:3px solid var(--ink);border-radius:10px;background:#fff;padding:5px 2px;text-align:center}.dot.x{opacity:.35;text-decoration:line-through}
+.log{background:#fff;border:4px dashed var(--ink);border-radius:14px;padding:8px;font-size:14px;margin:10px 0}
+.hands{font-size:30px;text-align:center}
+.ult{display:flex;justify-content:center;margin:10px 0}
+.ult button{font:inherit;font-size:17px;border:4px solid var(--ink);border-radius:30px;padding:10px 18px;background:#fff;box-shadow:4px 4px 0 var(--ink)}.ult button.on{background:#ff9f1c;animation:p .5s infinite alternate}
 @keyframes p{to{transform:scale(1.07)}}
 .wait{text-align:center;padding:14px;font-size:17px}
+.dec{font-size:19px;background:#fff4b8}
 .win{font-size:34px;text-align:center;margin:10px 0}
+#fx{position:fixed;inset:0;background:rgba(34,32,46,.88);z-index:9;display:grid;place-items:center;color:#fff;text-align:center;font-weight:900}
+#fx .side{font-size:15px;opacity:.9}#fx .fh{font-size:88px;line-height:1.1}#fx .vs{font-size:38px;color:var(--bg);margin:6px 0;text-shadow:none}
+#fx .res{font-size:20px;min-height:56px;padding:0 24px;margin-top:8px}#fx small{display:block;font-size:11px;opacity:.6;margin-top:10px;font-weight:700}
+.shk{animation:shk .22s infinite alternate}@keyframes shk{from{transform:translateY(-16px) rotate(-8deg)}to{transform:translateY(16px) rotate(8deg)}}
+.pop{animation:pop .4s}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.45)}100%{transform:scale(1)}}
+#fx .fh.win{filter:drop-shadow(0 0 16px #ffe14d);transform:scale(1.3)}#fx .fh.lose{opacity:.45}
 </style></head><body><div id="app"></div>
 <script>
-const $=s=>document.querySelector(s),H={g:['グー','✊'],c:['チョキ','✌️'],p:['パー','✋']};
-let MONS,MM,TR,S=null,ME=0,sel=[],ult=false,CODE='',NAME=localStorage.jn||'';
-const PID=sessionStorage.pid||(sessionStorage.pid=Math.random().toString(36).slice(2));
+const $=s=>document.querySelector(s),H={g:['グー','✊'],c:['チョキ','✌️'],p:['パー','✋']},BEAT={g:'c',c:'p',p:'g'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let MONS,MM,TR,S=null,ME=0,sel=[],ult=false,CODE='',NAME=(()=>{try{return localStorage.jn||''}catch(e){return ''}})(),myCh=null,busy=false,pending=null,lastN=0,dl=0;
+const PID=(()=>{try{return sessionStorage.pid||(sessionStorage.pid=Math.random().toString(36).slice(2))}catch(e){return Math.random().toString(36).slice(2)}})();
+const ko=p=>p.team.filter(c=>c.hp<=0).length;
+
+// ---- 音とバイブ(ボタンの押した感) ----
+let AC;function beep(f,d){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+document.addEventListener('touchstart',()=>{},{passive:true}); // iPhoneで:activeを効かせる
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.tap');if(!t)return;t.classList.add('pr');setTimeout(()=>t.classList.remove('pr'),160);beep(520,.06);try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}});
 
 // ---- キャラ絵(コードで描いたオリジナルキャラ) ----
-function art(m){const a=m.art,c=a.c,d=a.d,S='stroke="#22202e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
- const B={blob:['<ellipse cx="50" cy="62" rx="31" ry="26"',54,36],tall:['<rect x="29" y="22" width="42" height="68" rx="21"',46,22],box:['<rect x="23" y="34" width="54" height="52" rx="9"',54,34],round:['<circle cx="50" cy="58" r="30"',52,28],tri:['<path d="M50 20L84 88H16Z"',64,20]}[a.s],y=B[1],t=B[2];
- let bg=a.st==='cool'?`<rect width="100" height="100" fill="#1d1b3a"/><path d="M0 72L100 22V46L0 100Z" fill="${d}" opacity=".45"/><path d="M0 20L60 0H100L0 40Z" fill="#fff" opacity=".1"/>`
-  :a.st==='goofy'?`<rect width="100" height="100" fill="#ffd1e8"/>`+[[14,20],[84,14],[88,78],[10,82],[52,8]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff"/>`).join('')
-  :`<rect width="100" height="100" fill="${d}" opacity=".4"/><circle cx="50" cy="55" r="42" fill="#fff" opacity=".65"/>`;
+const mix=(h,p)=>{const n=parseInt(h.slice(1),16),f=x=>Math.round(x+(255-x)*p);return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+const shade=(h,p)=>{const n=parseInt(h.slice(1),16),f=x=>Math.round(x*(1-p));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+const spk=(x,y,s,c)=>`<path d="M${x} ${y-s}L${x+s*.3} ${y-s*.3}L${x+s} ${y}L${x+s*.3} ${y+s*.3}L${x} ${y+s}L${x-s*.3} ${y+s*.3}L${x-s} ${y}L${x-s*.3} ${y-s*.3}Z" fill="${c}"/>`;
+function art(m){const a=m.art,c=a.c,d=a.d,K='stroke="#22202e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+ const B={blob:['<ellipse cx="50" cy="62" rx="31" ry="26"',54,36,31],tall:['<rect x="29" y="22" width="42" height="68" rx="21"',46,22,21],box:['<rect x="23" y="34" width="54" height="52" rx="9"',54,34,27],round:['<circle cx="50" cy="58" r="30"',52,28,30],tri:['<path d="M50 20L84 88H16Z"',64,20,20]}[a.s],y=B[1],t=B[2],w=B[3],fill=`url(#g${m.id})`;
+ const defs=`<defs><linearGradient id="g${m.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(c,.5)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,.2)}"/></linearGradient></defs>`;
+ let bg=a.st==='cool'?`<rect width="100" height="100" fill="#1d1b3a"/><ellipse cx="50" cy="60" rx="42" ry="38" fill="${d}" opacity=".28"/><path d="M0 74L100 24V48L0 100Z" fill="${d}" opacity=".4"/><path d="M0 18L60 0H100L0 38Z" fill="#fff" opacity=".1"/>${spk(82,20,7,'#fff')}${spk(15,30,4,'#fff')}${spk(88,60,3,'#fff')}`
+  :a.st==='goofy'?`<rect width="100" height="100" fill="#ffd1e8"/>`+[[14,20],[84,14],[88,78],[10,82],[52,8]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff"/>`).join('')+`<path d="M4 50Q14 42 24 50T44 50" ${K} fill="none" opacity=".25"/>${spk(80,40,5,'#ffe14d')}${spk(20,66,4,'#ffe14d')}`
+  :`<rect width="100" height="100" fill="${mix(d,.5)}"/>`+Array.from({length:12},(_,i)=>{const a1=i*30*Math.PI/180,a2=(i*30+15)*Math.PI/180;return`<path d="M50 58L${50+90*Math.cos(a1)} ${58+90*Math.sin(a1)}L${50+90*Math.cos(a2)} ${58+90*Math.sin(a2)}Z" fill="#fff" opacity=".4"/>`}).join('')+spk(16,22,6,'#fff')+spk(86,26,5,'#fff')+spk(84,78,4,'#fff');
  const e=a.e,has=k=>e.includes(k);let back='',front='';
- if(has('wings'))back+=`<path d="M24 54Q0 36 6 72Q14 66 26 70Z" fill="${d}" ${S}/><path d="M76 54Q100 36 94 72Q86 66 74 70Z" fill="${d}" ${S}/>`;
- if(has('ears'))back+=`<path d="M30 ${t+8}L26 ${t-14}L46 ${t+2}Z" fill="${c}" ${S}/><path d="M70 ${t+8}L74 ${t-14}L54 ${t+2}Z" fill="${c}" ${S}/>`;
- if(has('horns'))back+=`<path d="M34 ${t+6}L36 ${t-16}L46 ${t+2}Z" fill="#fff3b0" ${S}/><path d="M66 ${t+6}L64 ${t-16}L54 ${t+2}Z" fill="#fff3b0" ${S}/>`;
- if(has('spikes'))back+=`<path d="M32 ${t+8}L38 ${t-10}L46 ${t+2}L50 ${t-12}L56 ${t+2}L62 ${t-10}L68 ${t+8}Z" fill="${d}" ${S}/>`;
- if(has('antenna'))back+=`<path d="M50 ${t}V${t-14}" ${S} fill="none"/><circle cx="50" cy="${t-17}" r="5" fill="#ff4d4d" ${S}/>`;
- if(has('shell'))front+=`<ellipse cx="50" cy="74" rx="27" ry="13" fill="${d}" ${S}/><path d="M36 66V82M50 63V86M64 66V82" ${S} fill="none"/>`;
- if(has('scarf'))front+=`<path d="M30 ${y+17}Q50 ${y+27} 70 ${y+17}L70 ${y+25}Q50 ${y+35} 30 ${y+25}Z" fill="${d}" ${S}/>`;
- if(has('crown'))front+=`<path d="M36 ${t+3}L36 ${t-11}L43 ${t-3}L50 ${t-13}L57 ${t-3}L64 ${t-11}L64 ${t+3}Z" fill="#ffd23f" ${S}/>`;
- const eye={r:`<circle cx="40" cy="${y}" r="6.5" fill="#fff" ${S}/><circle cx="41" cy="${y+1}" r="3" fill="#22202e"/><circle cx="60" cy="${y}" r="6.5" fill="#fff" ${S}/><circle cx="59" cy="${y+1}" r="3" fill="#22202e"/>`,
- c:`<path d="M32 ${y-6}L47 ${y+1}L46 ${y+6}L32 ${y+3}Z" fill="#fff" ${S}/><circle cx="42" cy="${y+2}" r="2.5" fill="#22202e"/><path d="M68 ${y-6}L53 ${y+1}L54 ${y+6}L68 ${y+3}Z" fill="#fff" ${S}/><circle cx="58" cy="${y+2}" r="2.5" fill="#22202e"/>`,
- d:`<circle cx="38" cy="${y}" r="9" fill="#fff" ${S}/><circle cx="42" cy="${y+3}" r="3.5" fill="#22202e"/><circle cx="62" cy="${y-2}" r="5.5" fill="#fff" ${S}/><circle cx="59" cy="${y-3}" r="2.5" fill="#22202e"/>`,
- s:`<path d="M33 ${y}Q40 ${y+6} 47 ${y}M53 ${y}Q60 ${y+6} 67 ${y}" ${S} fill="none"/>`}[a.ey];
- const my=y+14,mouth={sm:`<path d="M42 ${my-2}Q50 ${my+7} 58 ${my-2}" ${S} fill="none"/>`,gr:`<path d="M38 ${my-3}Q50 ${my+12} 62 ${my-3}Z" fill="#fff" ${S}/><path d="M50 ${my-3}V${my+5}" ${S}/>`,
- fl:`<path d="M42 ${my}H58" ${S}/>`,op:`<ellipse cx="50" cy="${my+1}" rx="7" ry="8" fill="#8b1e3f" ${S}/><ellipse cx="50" cy="${my+5}" rx="4" ry="3" fill="#ff8fa3"/>`}[a.mo];
- const cheek=a.st==='cool'?'':`<circle cx="31" cy="${y+8}" r="4" fill="#ff8fc7" opacity=".7"/><circle cx="69" cy="${y+8}" r="4" fill="#ff8fc7" opacity=".7"/>`;
- return `<svg viewBox="0 0 100 100">${bg}${back}${B[0]} fill="${c}" ${S}/>${front}${eye}${mouth}${cheek}</svg>`}
+ if(has('wings'))back+=`<path d="M24 54Q0 36 6 72Q14 66 26 70Z" fill="${d}" ${K}/><path d="M76 54Q100 36 94 72Q86 66 74 70Z" fill="${d}" ${K}/>`;
+ if(has('tail'))back+=`<path d="M74 72Q98 70 92 44Q86 58 72 62Z" fill="${d}" ${K}/>`;
+ if(has('ears'))back+=`<path d="M30 ${t+8}L26 ${t-14}L46 ${t+2}Z" fill="${c}" ${K}/><path d="M70 ${t+8}L74 ${t-14}L54 ${t+2}Z" fill="${c}" ${K}/><path d="M31 ${t+2}L30 ${t-7}L39 ${t+1}Z" fill="#ff8fc7"/><path d="M69 ${t+2}L70 ${t-7}L61 ${t+1}Z" fill="#ff8fc7"/>`;
+ if(has('horns'))back+=`<path d="M34 ${t+6}L36 ${t-16}L46 ${t+2}Z" fill="#fff3b0" ${K}/><path d="M66 ${t+6}L64 ${t-16}L54 ${t+2}Z" fill="#fff3b0" ${K}/>`;
+ if(has('spikes'))back+=`<path d="M32 ${t+8}L38 ${t-10}L46 ${t+2}L50 ${t-12}L56 ${t+2}L62 ${t-10}L68 ${t+8}Z" fill="${d}" ${K}/>`;
+ if(has('antenna'))back+=`<path d="M50 ${t}V${t-14}" ${K} fill="none"/><circle cx="50" cy="${t-17}" r="5" fill="#ff4d4d" ${K}/>`;
+ if(has('shell'))front+=`<ellipse cx="50" cy="74" rx="27" ry="13" fill="${d}" ${K}/><path d="M36 66V82M50 63V86M64 66V82" ${K} fill="none"/>`;
+ if(has('scarf'))front+=`<path d="M30 ${y+17}Q50 ${y+27} 70 ${y+17}L70 ${y+25}Q50 ${y+35} 30 ${y+25}Z" fill="${d}" ${K}/><path d="M64 ${y+22}L70 ${y+36}L62 ${y+30}Z" fill="${d}" ${K}/>`;
+ if(has('crown'))front+=`<path d="M36 ${t+3}L36 ${t-11}L43 ${t-3}L50 ${t-13}L57 ${t-3}L64 ${t-11}L64 ${t+3}Z" fill="#ffd23f" ${K}/><circle cx="50" cy="${t-6}" r="2.2" fill="#ff4d4d"/>`;
+ const eye={r:`<circle cx="40" cy="${y}" r="6.5" fill="#fff" ${K}/><circle cx="41" cy="${y+1}" r="3.2" fill="#22202e"/><circle cx="42" cy="${y-.5}" r="1.2" fill="#fff"/><circle cx="60" cy="${y}" r="6.5" fill="#fff" ${K}/><circle cx="59" cy="${y+1}" r="3.2" fill="#22202e"/><circle cx="60" cy="${y-.5}" r="1.2" fill="#fff"/>`,
+ c:`<path d="M32 ${y-6}L47 ${y+1}L46 ${y+6}L32 ${y+3}Z" fill="#fff" ${K}/><circle cx="42" cy="${y+2}" r="2.6" fill="#22202e"/><path d="M68 ${y-6}L53 ${y+1}L54 ${y+6}L68 ${y+3}Z" fill="#fff" ${K}/><circle cx="58" cy="${y+2}" r="2.6" fill="#22202e"/><path d="M30 ${y-9}L48 ${y-3}M70 ${y-9}L52 ${y-3}" ${K} fill="none"/>`,
+ d:`<circle cx="38" cy="${y}" r="9" fill="#fff" ${K}/><circle cx="42" cy="${y+3}" r="3.8" fill="#22202e"/><circle cx="43" cy="${y+2}" r="1.2" fill="#fff"/><circle cx="62" cy="${y-2}" r="5.5" fill="#fff" ${K}/><circle cx="59" cy="${y-3}" r="2.6" fill="#22202e"/><path d="M28 ${y-13}Q38 ${y-18} 47 ${y-12}" ${K} fill="none"/>`,
+ s:`<path d="M33 ${y}Q40 ${y+6} 47 ${y}M53 ${y}Q60 ${y+6} 67 ${y}" ${K} fill="none"/>`}[a.ey];
+ const my=y+14,mouth={sm:`<path d="M42 ${my-2}Q50 ${my+7} 58 ${my-2}" ${K} fill="none"/>`,gr:`<path d="M38 ${my-3}Q50 ${my+12} 62 ${my-3}Z" fill="#fff" ${K}/><path d="M50 ${my-3}V${my+5}" ${K}/>`,fl:`<path d="M42 ${my}H58" ${K}/>`,op:`<ellipse cx="50" cy="${my+1}" rx="7" ry="8" fill="#8b1e3f" ${K}/><ellipse cx="50" cy="${my+5}" rx="4" ry="3" fill="#ff8fa3"/>`}[a.mo];
+ const cheek=a.st==='cool'?'':`<circle cx="${50-w*.6}" cy="${y+8}" r="4" fill="#ff8fc7" opacity=".75"/><circle cx="${50+w*.6}" cy="${y+8}" r="4" fill="#ff8fc7" opacity=".75"/>`;
+ const hx=a.s==='tri'?42:50-w*.45,hy=a.s==='tri'?t+28:t+12;
+ const feet=`<ellipse cx="${50-w*.5}" cy="89" rx="9" ry="5" fill="${d}" ${K}/><ellipse cx="${50+w*.5}" cy="89" rx="9" ry="5" fill="${d}" ${K}/>`;
+ const hands=`<circle cx="${50-w-1}" cy="${y+12}" r="6" fill="${fill}" ${K}/><circle cx="${50+w+1}" cy="${y+12}" r="6" fill="${fill}" ${K}/>`;
+ return `<svg viewBox="0 0 100 100">${defs}${bg}<ellipse cx="50" cy="92" rx="28" ry="5" fill="#000" opacity=".2"/>${back}${feet}${B[0]} fill="${fill}" ${K}/><ellipse cx="50" cy="${y+16}" rx="${w*.42}" ry="10" fill="#fff" opacity=".35"/>${hands}${front}<ellipse cx="${hx}" cy="${hy}" rx="6" ry="3.5" transform="rotate(-30 ${hx} ${hy})" fill="#fff" opacity=".6"/>${eye}${mouth}${cheek}</svg>`}
 
 function card(id,hp,o={}){const m=MM[id],t=TR[m.t];hp=hp??m.hp;
- return `<div class="card ${hp<=0?'dead':''}"><div class="nm"><b>${m.n}</b><span>HP ${hp}/${m.hp}</span></div><div class="bar"><i style="width:${hp/m.hp*100}%"></i></div>
- <div class="art">${art(m)}</div><div class="tr"><b>【${t[0]}】</b>${t[1]}</div>
- ${m.mv.map((v,i)=>`<div class="mv ${v[0]} ${o.btn?'btn':''}" ${o.btn?`data-mv="${i}"`:''}><span>${H[v[0]][1]} ${v[1]}</span><em>${v[2]}</em></div>`).join('')}
- <div class="sp">素早さ ${m.s}</div></div>`}
-const mini=(m,n)=>`<div class="card mini ${n?'on':''}" data-pick="${m.id}">${n?`<div class="badge">${n}</div>`:''}<div class="nm"><b>${m.n}</b></div><div class="art">${art(m)}</div>
+ return `<div class="card ${o.cls||''} ${o.cp?'cp':''} ${hp<=0?'dead':''}"><div class="nm"><b>${m.n}</b><span>HP ${hp}/${m.hp}</span></div><div class="bar"><i style="width:${hp/m.hp*100}%"></i></div>
+ <div class="cbody"><div class="art">${art(m)}</div><div class="cinfo"><div class="tr"><b>【${t[0]}】</b>${t[1]}</div>
+ ${m.mv.map((v,i)=>`<div class="mv ${v[0]} ${o.btn?'btn tap':''} ${o.sel===i?'sel':''}" ${o.btn?`data-mv="${i}"`:''}><span>${o.sel===i?'✔ ':''}${H[v[0]][1]} ${v[1]}</span><em>${v[2]}</em></div>`).join('')}
+ <div class="sp">素早さ ${m.s}</div></div></div></div>`}
+const mini=(m,n,tap)=>`<div class="card mini ${tap?'tap':''} ${n?'on':''}" data-pick="${m.id}">${n?`<div class="badge">${n}</div>`:''}<div class="nm"><b>${m.n}</b></div><div class="art">${art(m)}</div>
  <div>HP${m.hp} 素早${m.s}</div><div>${m.mv.map(v=>`<span class="ch" style="background:var(--${v[0]})">${H[v[0]][1]}${v[2]}</span>`).join('')}</div><div>【${TR[m.t][0]}】${TR[m.t][1]}</div></div>`;
+const who=(p,isMe,other)=>`<div class="who ${isMe?'me':'op'}"><span>${isMe?'🙂 あなた':'👾 あいて'}：${esc(p.name)}</span><span>たおした ${ko(other)}/2</span></div>`;
+const swBtns=(me,cls)=>me.team.map((c,i)=>{if(i===me.act&&cls==='sw')return'';const dead=c.hp<=0;return `<div class="mv sw btn ${dead?'off':'tap'}" ${dead?'':`data-${cls==='sw'?'sw':'rep'}="${i}"`}><span>🔄 ${cls==='sw'?'交代：':''}${MM[c.id].n}${dead?'(ダウン)':''}</span><em>HP ${c.hp}/${MM[c.id].hp}</em></div>`}).join('');
+const tmr=()=>`<div class="tm"><i id="tmb"></i><b id="tmt"></b></div>`;
+setInterval(()=>{const b=$('#tmb'),t=$('#tmt');if(!b||!t||!dl||!b.style)return;const l=Math.max(0,(dl-Date.now())/1000),tot=S&&S.ph==='pick'?60:30;b.style.width=Math.min(100,l/tot*100)+'%';b.style.background=l<8?'var(--g)':'var(--p)';t.textContent='⏱ のこり '+Math.ceil(l)+' びょう'},250);
 
 // ---- 画面 ----
 function render(){const A=$('#app');
- if(!S){A.innerHTML=`<h1>✊✌️✋<br>じゃんけんモンスター<br>バトル!</h1><div class="box">なまえ<input id="nm" maxlength="10" value="${NAME}" placeholder="なまえ">ルームばんごう(同じ数字の人と対戦)<input id="rm" inputmode="numeric" maxlength="8" value="1234"><button class="big" id="go">あそぶ!</button></div>`;
-  $('#go').onclick=()=>{NAME=$('#nm').value||'ななし';localStorage.jn=NAME;CODE=$('#rm').value||'1234';connect()};return}
+ if(!S){A.innerHTML=`<h1>✊✌️✋<br>じゃんけんモンスター<br>バトル!</h1><div class="box">なまえ<input id="nm" maxlength="10" value="${esc(NAME)}" placeholder="なまえ">ルームばんごう(同じ数字の人と対戦)<input id="rm" inputmode="numeric" maxlength="8" value="1234"><button class="big tap" id="go">あそぶ!</button></div>`;
+  $('#go').onclick=()=>{NAME=$('#nm').value||'ななし';try{localStorage.jn=NAME}catch(e){}CODE=$('#rm').value||'1234';connect()};return}
  ME=S.me<0?0:S.me;const me=S.ps[ME],op=S.ps[1-ME],spec=S.me<0;
- let h=`<div class="top"><span>🏠 ルーム ${S.code}</span><span>${me.name} VS ${op?op.name:'…'}${spec?'(観戦)':''}</span></div>`;
- if(S.ph==='lobby'||!op)h+=`<div class="box wait">あいてを待っています…<br>他のスマホで同じルーム番号 <b>${S.code}</b> に入ってね</div>`;
- else if(S.ph==='pick'){
-  if(me.ready||spec)h+=`<div class="box wait">${spec?'みんなが選んでいます…':'あいてが選ぶのを待っています…'}</div>`;
-  else h+=`<div class="box wait">モンスターを3体えらぼう!<br><small>1番目が先発。タップ順がそのまま出番順</small></div><div class="grid">${MONS.map(m=>mini(m,sel.indexOf(m.id)+1)).join('')}</div><div style="position:sticky;bottom:8px;margin-top:12px"><button class="big" id="ok" ${sel.length<3?'disabled':''}>この3体で決定! (${sel.length}/3)</button></div>`}
+ let h=`<div class="top"><span>🏠 ルーム ${esc(S.code)}</span><span>2体たおした方の勝ち!${spec?'(観戦)':''}</span></div>`;
+ if(S.ph==='lobby'||!op)h+=`<div class="box wait">あいてを待っています…<br>他のスマホで同じルーム番号 <b>${esc(S.code)}</b> に入ってね</div>`;
+ else if(S.ph==='pick'){h+=tmr();
+  if(me.ready&&!spec)h+=`<div class="box wait dec">「${me.team.map(c=>MM[c.id].n).join('」「')}」<br>に決定しました!<br><small>あいてが選ぶのを待っています…</small></div><div class="grid">${me.team.map((c,i)=>mini(MM[c.id],i+1,false)).join('')}</div>`;
+  else if(spec)h+=`<div class="box wait">みんなが選んでいます…</div>`;
+  else h+=`<div class="box wait">モンスターを3体えらぼう!<br><small>1番目が先発。タップ順がそのまま出番順</small></div><div class="grid">${MONS.map(m=>mini(m,sel.indexOf(m.id)+1,true)).join('')}</div><div style="position:sticky;bottom:8px;margin-top:12px"><button class="big tap" id="ok" ${sel.length<3?'disabled':''}>この3体で決定! (${sel.length}/3)</button></div>`}
  else{
-  h+=`<div class="bench">${op.team.map((c,i)=>`<div class="dot ${c.hp<=0?'x':''}">${i===op.act?'▶':''}${MM[c.id].n}</div>`).join('')}</div>`;
-  h+=card(op.team[op.act].id,op.team[op.act].hp);
-  if(S.last){const L=S.last,me_h=H[L.hs[ME]]?H[L.hs[ME]][1]:'🔄',op_h=H[L.hs[1-ME]]?H[L.hs[1-ME]][1]:'🔄';
-   h+=`<div class="log"><div class="hands">${me_h} VS ${op_h}</div>${L.lines.map(x=>`<div>${x}</div>`).join('')}</div>`}
-  const mc=me.team[me.act];
-  if(S.ph==='over')h+=`<div class="win">${S.win===2?'🤝 ひきわけ!':(S.win===ME&&!spec)?'🎉 かち!!':spec?`${S.ps[S.win].name}の勝ち!`:'😭 まけ…'}</div><button class="big" id="again" ${me.ready?'disabled':''}>${me.ready?'あいてを待っています…':'もういっかい!'}</button>`;
-  else if(S.ph==='replace'&&mc.hp<=0&&!me.ready&&!spec)h+=`<div class="box wait">たおれた! 次に出すモンスターをえらぼう</div><div class="bench" style="flex-direction:column">${benchBtns(me)}</div>`;
-  else{h+=card(mc.id,mc.hp,{btn:!me.ready&&S.ph==='battle'&&!spec});
+  const mc=me.team[me.act],oc=op.team[op.act],needRep=S.ph==='replace'&&mc.hp<=0&&!me.ready&&!spec;
+  if(S.ph!=='over')h+=tmr();
+  h+=who(op,false,me)+`<div class="bench">${op.team.map((c,i)=>`<div class="dot ${c.hp<=0?'x':''}">${i===op.act?'▶':''}${MM[c.id].n}</div>`).join('')}</div>`;
+  h+=card(oc.id,oc.hp,{cls:'opc',cp:true});
+  if(S.last){const L=S.last,E=x=>H[x]?H[x][1]:'🔄';
+   h+=`<div class="log"><div class="hands">${E(L.hs[ME])} VS ${E(L.hs[1-ME])}</div>${L.lines.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`}
+  h+=`<div class="vs">⚔️ VS ⚔️</div>`+who(me,true,op);
+  if(S.ph==='over')h+=`<div class="card mec" style="border-radius:0 0 16px 16px"><div class="win">${S.win===2?'🤝 ひきわけ!':spec?esc(S.ps[S.win].name)+'の勝ち!':S.win===ME?'🎉 かち!!':'😭 まけ…'}</div></div><div style="margin-top:12px"><button class="big tap" id="again" ${me.ready?'disabled':''}>${me.ready?'あいてを待っています…':'もういっかい!'}</button></div>`;
+  else if(needRep)h+=`<div class="card mec"><div class="wait">たおれた! 次に出すモンスターをえらぼう</div>${swBtns(me,'rep')}</div>`;
+  else{const canAct=!me.ready&&S.ph==='battle'&&!spec;
+   h+=card(mc.id,mc.hp,{cls:'mec',btn:canAct,sel:me.ready?myCh&&myCh.mv:undefined});
    if(S.ph==='replace')h+=`<div class="box wait">あいてが交代を選んでいます…</div>`;
-   else if(me.ready)h+=`<div class="box wait">あいての手を待っています…</div>`;
-   else if(!spec)h+=`<div class="ult"><button id="ult" class="${ult?'on':''}" ${me.ult?'':'disabled'}>🔥 必殺 ${me.ult?(ult?'ON! ダメージ2倍':'(1回だけ)'):'つかった'}</button></div>
-     <div style="text-align:center;font-size:13px">▼ 交代(この回は攻撃できず、あいての技を半分ダメージで受ける)</div><div class="bench">${benchBtns(me,true)}</div>`}
+   else if(me.ready&&!spec)h+=`<div class="box wait dec">${myCh?myCh.t:'決定しました!'}<br><small>あいての手を待っています…</small></div>`;
+   else if(canAct)h+=`<div class="ult"><button class="tap ${ult?'on':''}" id="ult" ${me.ult?'':'disabled'}>🔥 必殺 ${me.ult?(ult?'ON! ダメージ2倍':'(1回だけ)'):'つかった'}</button></div>
+     <div style="text-align:center;font-size:13px;margin:6px 0">▼ 交代(この回は攻撃できず、相手の技を半分ダメージで受ける)</div>${swBtns(me,'sw')}`}
   h+=`<div class="bench">${me.team.map((c,i)=>`<div class="dot ${c.hp<=0?'x':''}">${i===me.act?'▶':''}${MM[c.id].n} ${c.hp}</div>`).join('')}</div>`}
  A.innerHTML=h;
  const g=(id,f)=>{const e=$(id);if(e)e.onclick=f};
- g('#ok',()=>{post({t:'pick',ids:sel});sel=[]});g('#again',()=>post({t:'again'}));g('#ult',()=>{ult=!ult;render()});
+ g('#ok',()=>{if(busy)return;const ids=sel.slice();me.ready=true;me.team=ids.map(id=>({id,hp:MM[id].hp}));sel=[];render();post({t:'pick',ids})});
+ g('#again',()=>{me.ready=true;render();post({t:'again'})});g('#ult',()=>{ult=!ult;render()});
 }
-const benchBtns=(me,sw)=>me.team.map((c,i)=>i===me.act&&sw?'':`<button data-${sw?'sw':'rep'}="${i}" ${c.hp<=0?'disabled':''}>${MM[c.id].n}<br>HP ${c.hp}/${MM[c.id].hp}</button>`).join('');
-document.addEventListener('click',e=>{const t=e.target.closest('[data-pick],[data-mv],[data-sw],[data-rep]');if(!t||!S)return;const d=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pick],[data-mv],[data-sw],[data-rep]');if(!t||!S||busy)return;const d=t.dataset,me=S.ps[ME];
  if(d.pick){const i=sel.indexOf(d.pick);if(i>=0)sel.splice(i,1);else if(sel.length<3)sel.push(d.pick);render()}
- else if(d.mv!=null){post({t:'move',mv:+d.mv,ult});ult=false}
- else if(d.sw!=null)post({t:'move',sw:+d.sw});
- else if(d.rep!=null)post({t:'rep',i:+d.rep})});
+ else if(d.mv!=null){const i=+d.mv,v=MM[me.team[me.act].id].mv[i];myCh={mv:i,t:`「${H[v[0]][1]} ${v[1]}」${ult?'(🔥必殺)':''}に決定しました!`};me.ready=true;const u=ult;ult=false;render();post({t:'move',mv:i,ult:u})}
+ else if(d.sw!=null){const i=+d.sw;myCh={t:`「🔄 ${MM[me.team[i].id].n}に交代」に決定しました!`};me.ready=true;render();post({t:'move',sw:i})}
+ else if(d.rep!=null){const i=+d.rep;myCh={t:`「${MM[me.team[i].id].n}」を出します!`};me.ready=true;render();post({t:'rep',i})}});
 const post=a=>fetch('/act',{method:'POST',body:JSON.stringify({r:CODE,id:PID,a})});
+
+// ---- じゃんけん演出 ----
+function apply(n){dl=n.left!=null?Date.now()+n.left*1000:0;const L=n.last;
+ if(L&&L.n!==lastN&&S&&S.ph!=='lobby'&&n.me>=-1){lastN=L.n;play(L,n)}else{if(L)lastN=L.n;if(!L||L.n===lastN){if(n.ph!=='battle'||!S||S.last!==undefined)myCh=(S&&S.ph===n.ph&&S.last===n.last)?myCh:null}S=n;render()}}
+function play(L,n){busy=true;const me=n.me<0?0:n.me,hm=L.hs[me],ho=L.hs[1-me],E=x=>x==='x'?'🔄':H[x][1];
+ const w=(hm!=='x'&&ho!=='x'&&hm!==ho)?(BEAT[hm]===ho?'me':'op'):null;
+ const f=document.createElement('div');f.id='fx';document.body.appendChild(f);
+ const nm=n.ps[1-me]?esc(n.ps[1-me].name):'あいて';
+ f.innerHTML=`<div><div class="side">👾 あいて：${nm}</div><div class="fh shk" id="fo">✊</div><div class="vs" id="fv">じゃん…</div><div class="fh shk" id="fm">✊</div><div class="side">🙂 あなた</div><div class="res" id="fr"></div><small>タップでスキップ</small></div>`;
+ const T=[],q=(ms,fn)=>T.push(setTimeout(fn,ms));let done=false;
+ const fin=()=>{if(done)return;done=true;T.forEach(clearTimeout);f.remove();busy=false;myCh=null;S=n;render();if(pending){const p=pending;pending=null;apply(p)}};
+ f.onclick=fin;
+ q(450,()=>{$('#fv').textContent='けん…';beep(330,.08)});
+ q(900,()=>{const o=$('#fo'),m=$('#fm');$('#fv').textContent='ぽん!';o.textContent=E(ho);m.textContent=E(hm);[o,m].forEach(x=>{x.classList.remove('shk');x.classList.add('pop')});if(w){(w==='me'?m:o).classList.add('win');(w==='me'?o:m).classList.add('lose')}beep(760,.12)});
+ q(1450,()=>{$('#fr').textContent=L.lines[0]||''});
+ q(2500,fin)}
 async function connect(){if(!MONS){const j=await(await fetch('/m')).json();MONS=j.MONS;TR=j.TR;MM=Object.fromEntries(MONS.map(m=>[m.id,m]))}
  const es=new EventSource(`/ev?r=${encodeURIComponent(CODE)}&id=${PID}&n=${encodeURIComponent(NAME)}`);
- es.onmessage=e=>{S=JSON.parse(e.data);render()}}
+ es.onmessage=e=>{const n=JSON.parse(e.data);if(busy){pending=n;return}apply(n)}}
 render();
 </script></body></html>
