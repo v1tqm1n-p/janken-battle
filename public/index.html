@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>じゃんけんモンスターバトル</title>
+<style>
+:root{--ink:#22202e;--g:#ff4d4d;--c:#3d7bff;--p:#2fc55e;--bg:#ffe14d;--pink:#ff8fc7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-weight:800;color:var(--ink);
+ background:var(--bg) radial-gradient(#ffd000 18%,transparent 19%) 0 0/22px 22px;min-height:100vh;padding:env(safe-area-inset-top) 10px 30px}
+#app{max-width:480px;margin:0 auto}
+h1{font-size:30px;text-align:center;margin:22px 0 6px;transform:rotate(-2deg);text-shadow:3px 3px 0 #fff}
+.box{background:#fff;border:4px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:12px;margin:12px 0}
+input{font:inherit;width:100%;padding:12px;border:4px solid var(--ink);border-radius:12px;margin:5px 0 10px;font-size:18px}
+.big{font:inherit;font-size:19px;width:100%;padding:13px;border:4px solid var(--ink);border-radius:14px;background:var(--pink);box-shadow:4px 4px 0 var(--ink);color:var(--ink)}
+.big:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}.big:disabled{background:#ddd;box-shadow:none}
+.top{display:flex;justify-content:space-between;font-size:13px;margin-top:8px}
+.card{background:#fff;border:4px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:8px;position:relative}
+.card.dead{filter:grayscale(1);opacity:.5}
+.nm{display:flex;justify-content:space-between;align-items:baseline;font-size:17px}.nm span{font-size:13px}
+.bar{height:12px;border:3px solid var(--ink);border-radius:8px;background:#fff;margin:3px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--p);transition:width .5s}
+.art{width:100%;max-width:150px;margin:0 auto;border:3px solid var(--ink);border-radius:12px;overflow:hidden;aspect-ratio:1}.art svg{display:block;width:100%;height:100%}
+.tr{font-size:12px;margin:6px 0;background:#fff4b8;border-radius:8px;padding:4px 6px}
+.mv{display:flex;justify-content:space-between;color:#fff;border:3px solid var(--ink);border-radius:10px;padding:7px 10px;margin:4px 0;font-size:15px;text-shadow:1px 1px 0 var(--ink)}
+.mv em{font-style:normal}.mv.g{background:var(--g)}.mv.c{background:var(--c)}.mv.p{background:var(--p)}
+.mv.btn{box-shadow:3px 3px 0 var(--ink);font-size:17px;padding:11px 10px}.mv.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.sp{font-size:12px;text-align:right}
+.row{display:flex;gap:8px;align-items:flex-start}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{cursor:pointer;font-size:12px}.mini .nm{font-size:14px}.mini.on{background:#fff4b8;transform:rotate(-1.5deg) scale(1.03)}
+.mini .ch{display:inline-block;color:#fff;border-radius:6px;padding:1px 5px;margin:1px;font-size:11px;border:2px solid var(--ink)}
+.badge{position:absolute;top:-10px;right:-8px;background:var(--pink);border:3px solid var(--ink);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:16px}
+.bench{display:flex;gap:6px;margin:8px 0}.bench button,.dot{font:inherit;flex:1;font-size:12px;border:3px solid var(--ink);border-radius:10px;background:#fff;padding:6px 2px}
+.bench button:disabled,.dot.x{opacity:.35}
+.log{background:#fff;border:4px dashed var(--ink);border-radius:14px;padding:8px;font-size:14px}
+.hands{font-size:34px;text-align:center}
+.ult{display:flex;align-items:center;gap:8px;justify-content:center;margin:8px 0;font-size:16px}
+.ult button{font:inherit;border:4px solid var(--ink);border-radius:30px;padding:8px 14px;background:#fff}.ult button.on{background:#ff9f1c;animation:p .5s infinite alternate}
+@keyframes p{to{transform:scale(1.07)}}
+.wait{text-align:center;padding:14px;font-size:17px}
+.win{font-size:34px;text-align:center;margin:10px 0}
+</style></head><body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),H={g:['グー','✊'],c:['チョキ','✌️'],p:['パー','✋']};
+let MONS,MM,TR,S=null,ME=0,sel=[],ult=false,CODE='',NAME=localStorage.jn||'';
+const PID=sessionStorage.pid||(sessionStorage.pid=Math.random().toString(36).slice(2));
+
+// ---- キャラ絵(コードで描いたオリジナルキャラ) ----
+function art(m){const a=m.art,c=a.c,d=a.d,S='stroke="#22202e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+ const B={blob:['<ellipse cx="50" cy="62" rx="31" ry="26"',54,36],tall:['<rect x="29" y="22" width="42" height="68" rx="21"',46,22],box:['<rect x="23" y="34" width="54" height="52" rx="9"',54,34],round:['<circle cx="50" cy="58" r="30"',52,28],tri:['<path d="M50 20L84 88H16Z"',64,20]}[a.s],y=B[1],t=B[2];
+ let bg=a.st==='cool'?`<rect width="100" height="100" fill="#1d1b3a"/><path d="M0 72L100 22V46L0 100Z" fill="${d}" opacity=".45"/><path d="M0 20L60 0H100L0 40Z" fill="#fff" opacity=".1"/>`
+  :a.st==='goofy'?`<rect width="100" height="100" fill="#ffd1e8"/>`+[[14,20],[84,14],[88,78],[10,82],[52,8]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff"/>`).join('')
+  :`<rect width="100" height="100" fill="${d}" opacity=".4"/><circle cx="50" cy="55" r="42" fill="#fff" opacity=".65"/>`;
+ const e=a.e,has=k=>e.includes(k);let back='',front='';
+ if(has('wings'))back+=`<path d="M24 54Q0 36 6 72Q14 66 26 70Z" fill="${d}" ${S}/><path d="M76 54Q100 36 94 72Q86 66 74 70Z" fill="${d}" ${S}/>`;
+ if(has('ears'))back+=`<path d="M30 ${t+8}L26 ${t-14}L46 ${t+2}Z" fill="${c}" ${S}/><path d="M70 ${t+8}L74 ${t-14}L54 ${t+2}Z" fill="${c}" ${S}/>`;
+ if(has('horns'))back+=`<path d="M34 ${t+6}L36 ${t-16}L46 ${t+2}Z" fill="#fff3b0" ${S}/><path d="M66 ${t+6}L64 ${t-16}L54 ${t+2}Z" fill="#fff3b0" ${S}/>`;
+ if(has('spikes'))back+=`<path d="M32 ${t+8}L38 ${t-10}L46 ${t+2}L50 ${t-12}L56 ${t+2}L62 ${t-10}L68 ${t+8}Z" fill="${d}" ${S}/>`;
+ if(has('antenna'))back+=`<path d="M50 ${t}V${t-14}" ${S} fill="none"/><circle cx="50" cy="${t-17}" r="5" fill="#ff4d4d" ${S}/>`;
+ if(has('shell'))front+=`<ellipse cx="50" cy="74" rx="27" ry="13" fill="${d}" ${S}/><path d="M36 66V82M50 63V86M64 66V82" ${S} fill="none"/>`;
+ if(has('scarf'))front+=`<path d="M30 ${y+17}Q50 ${y+27} 70 ${y+17}L70 ${y+25}Q50 ${y+35} 30 ${y+25}Z" fill="${d}" ${S}/>`;
+ if(has('crown'))front+=`<path d="M36 ${t+3}L36 ${t-11}L43 ${t-3}L50 ${t-13}L57 ${t-3}L64 ${t-11}L64 ${t+3}Z" fill="#ffd23f" ${S}/>`;
+ const eye={r:`<circle cx="40" cy="${y}" r="6.5" fill="#fff" ${S}/><circle cx="41" cy="${y+1}" r="3" fill="#22202e"/><circle cx="60" cy="${y}" r="6.5" fill="#fff" ${S}/><circle cx="59" cy="${y+1}" r="3" fill="#22202e"/>`,
+ c:`<path d="M32 ${y-6}L47 ${y+1}L46 ${y+6}L32 ${y+3}Z" fill="#fff" ${S}/><circle cx="42" cy="${y+2}" r="2.5" fill="#22202e"/><path d="M68 ${y-6}L53 ${y+1}L54 ${y+6}L68 ${y+3}Z" fill="#fff" ${S}/><circle cx="58" cy="${y+2}" r="2.5" fill="#22202e"/>`,
+ d:`<circle cx="38" cy="${y}" r="9" fill="#fff" ${S}/><circle cx="42" cy="${y+3}" r="3.5" fill="#22202e"/><circle cx="62" cy="${y-2}" r="5.5" fill="#fff" ${S}/><circle cx="59" cy="${y-3}" r="2.5" fill="#22202e"/>`,
+ s:`<path d="M33 ${y}Q40 ${y+6} 47 ${y}M53 ${y}Q60 ${y+6} 67 ${y}" ${S} fill="none"/>`}[a.ey];
+ const my=y+14,mouth={sm:`<path d="M42 ${my-2}Q50 ${my+7} 58 ${my-2}" ${S} fill="none"/>`,gr:`<path d="M38 ${my-3}Q50 ${my+12} 62 ${my-3}Z" fill="#fff" ${S}/><path d="M50 ${my-3}V${my+5}" ${S}/>`,
+ fl:`<path d="M42 ${my}H58" ${S}/>`,op:`<ellipse cx="50" cy="${my+1}" rx="7" ry="8" fill="#8b1e3f" ${S}/><ellipse cx="50" cy="${my+5}" rx="4" ry="3" fill="#ff8fa3"/>`}[a.mo];
+ const cheek=a.st==='cool'?'':`<circle cx="31" cy="${y+8}" r="4" fill="#ff8fc7" opacity=".7"/><circle cx="69" cy="${y+8}" r="4" fill="#ff8fc7" opacity=".7"/>`;
+ return `<svg viewBox="0 0 100 100">${bg}${back}${B[0]} fill="${c}" ${S}/>${front}${eye}${mouth}${cheek}</svg>`}
+
+function card(id,hp,o={}){const m=MM[id],t=TR[m.t];hp=hp??m.hp;
+ return `<div class="card ${hp<=0?'dead':''}"><div class="nm"><b>${m.n}</b><span>HP ${hp}/${m.hp}</span></div><div class="bar"><i style="width:${hp/m.hp*100}%"></i></div>
+ <div class="art">${art(m)}</div><div class="tr"><b>【${t[0]}】</b>${t[1]}</div>
+ ${m.mv.map((v,i)=>`<div class="mv ${v[0]} ${o.btn?'btn':''}" ${o.btn?`data-mv="${i}"`:''}><span>${H[v[0]][1]} ${v[1]}</span><em>${v[2]}</em></div>`).join('')}
+ <div class="sp">素早さ ${m.s}</div></div>`}
+const mini=(m,n)=>`<div class="card mini ${n?'on':''}" data-pick="${m.id}">${n?`<div class="badge">${n}</div>`:''}<div class="nm"><b>${m.n}</b></div><div class="art">${art(m)}</div>
+ <div>HP${m.hp} 素早${m.s}</div><div>${m.mv.map(v=>`<span class="ch" style="background:var(--${v[0]})">${H[v[0]][1]}${v[2]}</span>`).join('')}</div><div>【${TR[m.t][0]}】${TR[m.t][1]}</div></div>`;
+
+// ---- 画面 ----
+function render(){const A=$('#app');
+ if(!S){A.innerHTML=`<h1>✊✌️✋<br>じゃんけんモンスター<br>バトル!</h1><div class="box">なまえ<input id="nm" maxlength="10" value="${NAME}" placeholder="なまえ">ルームばんごう(同じ数字の人と対戦)<input id="rm" inputmode="numeric" maxlength="8" value="1234"><button class="big" id="go">あそぶ!</button></div>`;
+  $('#go').onclick=()=>{NAME=$('#nm').value||'ななし';localStorage.jn=NAME;CODE=$('#rm').value||'1234';connect()};return}
+ ME=S.me<0?0:S.me;const me=S.ps[ME],op=S.ps[1-ME],spec=S.me<0;
+ let h=`<div class="top"><span>🏠 ルーム ${S.code}</span><span>${me.name} VS ${op?op.name:'…'}${spec?'(観戦)':''}</span></div>`;
+ if(S.ph==='lobby'||!op)h+=`<div class="box wait">あいてを待っています…<br>他のスマホで同じルーム番号 <b>${S.code}</b> に入ってね</div>`;
+ else if(S.ph==='pick'){
+  if(me.ready||spec)h+=`<div class="box wait">${spec?'みんなが選んでいます…':'あいてが選ぶのを待っています…'}</div>`;
+  else h+=`<div class="box wait">モンスターを3体えらぼう!<br><small>1番目が先発。タップ順がそのまま出番順</small></div><div class="grid">${MONS.map(m=>mini(m,sel.indexOf(m.id)+1)).join('')}</div><div style="position:sticky;bottom:8px;margin-top:12px"><button class="big" id="ok" ${sel.length<3?'disabled':''}>この3体で決定! (${sel.length}/3)</button></div>`}
+ else{
+  h+=`<div class="bench">${op.team.map((c,i)=>`<div class="dot ${c.hp<=0?'x':''}">${i===op.act?'▶':''}${MM[c.id].n}</div>`).join('')}</div>`;
+  h+=card(op.team[op.act].id,op.team[op.act].hp);
+  if(S.last){const L=S.last,me_h=H[L.hs[ME]]?H[L.hs[ME]][1]:'🔄',op_h=H[L.hs[1-ME]]?H[L.hs[1-ME]][1]:'🔄';
+   h+=`<div class="log"><div class="hands">${me_h} VS ${op_h}</div>${L.lines.map(x=>`<div>${x}</div>`).join('')}</div>`}
+  const mc=me.team[me.act];
+  if(S.ph==='over')h+=`<div class="win">${S.win===2?'🤝 ひきわけ!':(S.win===ME&&!spec)?'🎉 かち!!':spec?`${S.ps[S.win].name}の勝ち!`:'😭 まけ…'}</div><button class="big" id="again" ${me.ready?'disabled':''}>${me.ready?'あいてを待っています…':'もういっかい!'}</button>`;
+  else if(S.ph==='replace'&&mc.hp<=0&&!me.ready&&!spec)h+=`<div class="box wait">たおれた! 次に出すモンスターをえらぼう</div><div class="bench" style="flex-direction:column">${benchBtns(me)}</div>`;
+  else{h+=card(mc.id,mc.hp,{btn:!me.ready&&S.ph==='battle'&&!spec});
+   if(S.ph==='replace')h+=`<div class="box wait">あいてが交代を選んでいます…</div>`;
+   else if(me.ready)h+=`<div class="box wait">あいての手を待っています…</div>`;
+   else if(!spec)h+=`<div class="ult"><button id="ult" class="${ult?'on':''}" ${me.ult?'':'disabled'}>🔥 必殺 ${me.ult?(ult?'ON! ダメージ2倍':'(1回だけ)'):'つかった'}</button></div>
+     <div style="text-align:center;font-size:13px">▼ 交代(この回は攻撃できず、あいての技を半分ダメージで受ける)</div><div class="bench">${benchBtns(me,true)}</div>`}
+  h+=`<div class="bench">${me.team.map((c,i)=>`<div class="dot ${c.hp<=0?'x':''}">${i===me.act?'▶':''}${MM[c.id].n} ${c.hp}</div>`).join('')}</div>`}}
+ A.innerHTML=h;
+ const g=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ g('#ok',()=>{post({t:'pick',ids:sel});sel=[]});g('#again',()=>post({t:'again'}));g('#ult',()=>{ult=!ult;render()});
+}
+const benchBtns=(me,sw)=>me.team.map((c,i)=>i===me.act&&sw?'':`<button data-${sw?'sw':'rep'}="${i}" ${c.hp<=0?'disabled':''}>${MM[c.id].n}<br>HP ${c.hp}/${MM[c.id].hp}</button>`).join('');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pick],[data-mv],[data-sw],[data-rep]');if(!t||!S)return;const d=t.dataset;
+ if(d.pick){const i=sel.indexOf(d.pick);if(i>=0)sel.splice(i,1);else if(sel.length<3)sel.push(d.pick);render()}
+ else if(d.mv!=null){post({t:'move',mv:+d.mv,ult});ult=false}
+ else if(d.sw!=null)post({t:'move',sw:+d.sw});
+ else if(d.rep!=null)post({t:'rep',i:+d.rep})});
+const post=a=>fetch('/act',{method:'POST',body:JSON.stringify({r:CODE,id:PID,a})});
+async function connect(){if(!MONS){const j=await(await fetch('/m')).json();MONS=j.MONS;TR=j.TR;MM=Object.fromEntries(MONS.map(m=>[m.id,m]))}
+ const es=new EventSource(`/ev?r=${encodeURIComponent(CODE)}&id=${PID}&n=${encodeURIComponent(NAME)}`);
+ es.onmessage=e=>{S=JSON.parse(e.data);render()}}
+render();
+</script></body></html>
