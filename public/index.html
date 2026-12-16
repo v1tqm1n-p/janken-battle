@@ -99,7 +99,7 @@ function render(){const A=$('#app');
    else if(me.ready)h+=`<div class="box wait">あいての手を待っています…</div>`;
    else if(!spec)h+=`<div class="ult"><button id="ult" class="${ult?'on':''}" ${me.ult?'':'disabled'}>🔥 必殺 ${me.ult?(ult?'ON! ダメージ2倍':'(1回だけ)'):'つかった'}</button></div>
      <div style="text-align:center;font-size:13px">▼ 交代(この回は攻撃できず、あいての技を半分ダメージで受ける)</div><div class="bench">${benchBtns(me,true)}</div>`}
-  h+=`<div class="bench">${me.team.map((c,i)=>`<div class="dot ${c.hp<=0?'x':''}">${i===me.act?'▶':''}${MM[c.id].n} ${c.hp}</div>`).join('')}</div>`}}
+  h+=`<div class="bench">${me.team.map((c,i)=>`<div class="dot ${c.hp<=0?'x':''}">${i===me.act?'▶':''}${MM[c.id].n} ${c.hp}</div>`).join('')}</div>`}
  A.innerHTML=h;
  const g=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  g('#ok',()=>{post({t:'pick',ids:sel});sel=[]});g('#again',()=>post({t:'again'}));g('#ult',()=>{ult=!ult;render()});
