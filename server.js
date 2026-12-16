@@ -10,13 +10,13 @@ const TR = {
 // mv: [手(g/c/p), 技名, ダメージ]   art: s=体型 c/d=色 e=飾り ey=目 mo=口 st=背景
 const MONS = [
  {id:'puni',n:'ぷにまる',hp:30,s:5,t:'heal',mv:[['g','はじけパンチ',5],['c','ちょきちょき',5],['p','ふわふわビンタ',5]],art:{s:'blob',c:'#7be0ff',d:'#ffb3d9',e:[],ey:'r',mo:'sm',st:'pop'}},
- {id:'gao',n:'ガオたん',hp:34,s:7,t:'rage',mv:[['g','がぶがぶ',6],['g','ひっかき',7],['c','たてがみカッター',5]],art:{s:'round',c:'#ffa733',d:'#c96a00',e:['ears'],ey:'r',mo:'gr',st:'pop'}},
+ {id:'gao',n:'ガオたん',hp:34,s:7,t:'rage',mv:[['g','がぶがぶ',6],['g','ひっかき',7],['c','たてがみカッター',5]],art:{s:'round',c:'#ffa733',d:'#c96a00',e:['ears','tail'],ey:'r',mo:'gr',st:'pop'}},
  {id:'kame',n:'カメゾー',hp:42,s:2,t:'tough',mv:[['p','ずっしりプレス',7],['p','ひっこみアタック',5],['g','こうらパンチ',4]],art:{s:'blob',c:'#6fcf6f',d:'#3a8f3a',e:['shell'],ey:'s',mo:'sm',st:'pop'}},
  {id:'hari',n:'ハリーナ',hp:32,s:6,t:'thorn',mv:[['c','トゲトゲちょき',6],['c','ハリせんぼん',5],['p','まるまるタックル',6]],art:{s:'round',c:'#c79a6b',d:'#7a4f2a',e:['spikes'],ey:'r',mo:'sm',st:'pop'}},
- {id:'zero',n:'ゼロ丸',hp:26,s:10,t:'first',mv:[['g','かげぬい',6],['c','いあいぎり',8],['c','しゅりけん',6]],art:{s:'tall',c:'#3b3b5c',d:'#ff3d6e',e:['scarf'],ey:'c',mo:'fl',st:'cool'}},
+ {id:'zero',n:'ゼロ丸',hp:26,s:10,t:'first',mv:[['g','かげぬい',6],['c','いあいぎり',8],['c','しゅりけん',6]],art:{s:'tall',c:'#3b3b5c',d:'#ff3d6e',e:['scarf','tail'],ey:'c',mo:'fl',st:'cool'}},
  {id:'vamp',n:'ヴァンぴー',hp:30,s:8,t:'drain',mv:[['c','ムーンクロー',6],['p','ナイトウィング',7],['g','ちゅうちゅう',5]],art:{s:'blob',c:'#7a3fb5',d:'#ff4d6d',e:['wings','ears'],ey:'c',mo:'gr',st:'cool'}},
  {id:'kuro',n:'クローバ',hp:28,s:5,t:'lucky',mv:[['p','はっぱカッター',5],['p','クローバーボム',6],['c','しあわせキック',5]],art:{s:'tall',c:'#8fe36a',d:'#fff176',e:['antenna'],ey:'r',mo:'sm',st:'pop'}},
- {id:'dora',n:'ドラギオン',hp:36,s:6,t:'rage',mv:[['g','ほのおのこぶし',9],['g','だいばくはつ',7],['p','ほのおのブレス',5]],art:{s:'tri',c:'#e8433f',d:'#ffd23f',e:['horns','wings'],ey:'c',mo:'gr',st:'cool'}},
+ {id:'dora',n:'ドラギオン',hp:36,s:6,t:'rage',mv:[['g','ほのおのこぶし',9],['g','だいばくはつ',7],['p','ほのおのブレス',5]],art:{s:'tri',c:'#e8433f',d:'#ffd23f',e:['horns','wings','tail'],ey:'c',mo:'gr',st:'cool'}},
  {id:'ahir',n:'ぽけ〜っとアヒル',hp:38,s:1,t:'lucky',mv:[['g','ぼーっとパンチ',3],['c','よそみつつき',3],['p','ねぼけどっすん',11]],art:{s:'blob',c:'#ffe14d',d:'#ff9f1c',e:[],ey:'d',mo:'op',st:'goofy'}},
  {id:'gole',n:'ゴーレ丸',hp:46,s:1,t:'tough',mv:[['p','ごろごろパー',8],['p','どすんパー',6],['p','きゅうけいパー',5]],art:{s:'box',c:'#b5b5c8',d:'#6b6b80',e:['antenna'],ey:'r',mo:'fl',st:'pop'}},
  {id:'fuwa',n:'ふわりん',hp:24,s:9,t:'drain',mv:[['c','つんつん',5],['p','おどろかし',6],['g','ぞくぞく',5]],art:{s:'tall',c:'#ffffff',d:'#b8f0ff',e:[],ey:'d',mo:'op',st:'goofy'}},
@@ -25,11 +25,11 @@ const MONS = [
 const MM = Object.fromEntries(MONS.map(m => [m.id, m]));
 const beat = {g:'c', c:'p', p:'g'};
 const rooms = {};
-const getRoom = c => rooms[c] || (rooms[c] = {c, ps:[null,null], sp:[], ph:'lobby', last:null, win:null});
+const getRoom = c => rooms[c] || (rooms[c] = {c, ps:[null,null], sp:[], ph:'lobby', last:null, win:null, tn:0, dl:null});
 
 const send = (res, o) => res.write('data:' + JSON.stringify(o) + '\n\n');
 const pv = (r, p, self) => ({name:p.name, on:!!p.res, team:(self || r.ph !== 'pick') ? p.team : null, act:p.act, ult:p.ult, ready:p.ready});
-const view = (r, i) => ({code:r.c, me:i, ph:r.ph, last:r.last, win:r.win, ps:r.ps.map((p, k) => p && pv(r, p, k === i))});
+const view = (r, i) => ({left:r.dl ? Math.max(0, Math.ceil((r.dl - Date.now()) / 1000)) : null, code:r.c, me:i, ph:r.ph, last:r.last, win:r.win, ps:r.ps.map((p, k) => p && pv(r, p, k === i))});
 const bc = r => { r.ps.forEach((p, i) => p && p.res && send(p.res, view(r, i))); r.sp.forEach(s => send(s.res, view(r, -1))); };
 const cur = p => p.team[p.act];
 
@@ -61,8 +61,8 @@ function resolve(r) {
     else { L.push('あいこ! 素早さで先手!'); atk(r, sp[0] > sp[1] ? 0 : 1, 1, L); }
   } else { const w = beat[hs[0]] === hs[1] ? 0 : 1; L.push(`${r.ps[w].name}の勝ち!`); atk(r, w, 1, L); }
   r.ps.forEach(p => { const c = cur(p), m = MM[c.id]; if (c.hp > 0 && m.t === 'heal') c.hp = Math.min(m.hp, c.hp + 2); });
-  r.last = {hs, lines:L};
-  const dead = r.ps.map(p => p.team.every(c => c.hp <= 0));
+  r.last = {n:++r.tn, hs, lines:L};
+  const dead = r.ps.map(p => p.team.filter(c => c.hp <= 0).length >= 2);
   r.ps.forEach(p => p.ch = null);
   if (dead[0] || dead[1]) { r.ph = 'over'; r.win = dead[0] && dead[1] ? 2 : dead[0] ? 1 : 0; r.ps.forEach(p => p.ready = false); }
   else {
@@ -72,7 +72,7 @@ function resolve(r) {
   }
 }
 
-function act(r, i, a) {
+function act0(r, i, a) {
   const p = r.ps[i]; if (!p) return;
   const both = () => r.ps[0] && r.ps[1] && r.ps[0].ready && r.ps[1].ready;
   if (r.ph === 'pick' && a.t === 'pick' && !p.ready) {
@@ -94,6 +94,29 @@ function act(r, i, a) {
     p.ready = true;
     if (both()) { r.ph = 'pick'; r.win = null; r.last = null; r.ps.forEach(q => { q.ready = false; q.team = null; q.ult = true; }); }
   }
+}
+
+const TS = +process.env.TSCALE || 1;
+const key = r => r.ph + ':' + (r.last ? r.last.n : 0) + ':' + r.win;
+function arm(r) {
+  clearTimeout(r.timer);
+  const sec = {pick:60, battle:30, replace:30}[r.ph];
+  if (!sec) { r.dl = null; return; }
+  r.dl = Date.now() + sec * 1000 * TS;
+  r.timer = setTimeout(() => expire(r), sec * 1000 * TS);
+}
+function expire(r) {
+  const k = key(r);
+  for (let i = 0; i < 2; i++) {
+    const p = r.ps[i]; if (!p || p.ready || key(r) !== k) continue;
+    if (r.ph === 'pick') act(r, i, {t:'pick', ids:MONS.map(m => m.id).sort(() => Math.random() - .5).slice(0, 3)});
+    else if (r.ph === 'battle') act(r, i, {t:'move', mv:Math.floor(Math.random() * 3)});
+    else if (r.ph === 'replace' && cur(p).hp <= 0) act(r, i, {t:'rep', i:p.team.findIndex(c => c.hp > 0)});
+  }
+}
+function act(r, i, a) {
+  const k = key(r); act0(r, i, a);
+  if (key(r) !== k) arm(r);
   bc(r);
 }
 
@@ -108,7 +131,7 @@ http.createServer((req, res) => {
     if (i >= 0) {
       const p = r.ps[i] || (r.ps[i] = {id, name, team:null, act:0, ult:true, ready:false, ch:null});
       p.res = res; p.name = name; p.id = id;
-      if (r.ps[0] && r.ps[1] && r.ph === 'lobby') r.ph = 'pick';
+      if (r.ps[0] && r.ps[1] && r.ph === 'lobby') { r.ph = 'pick'; arm(r); }
     } else r.sp.push({res});
     const ping = setInterval(() => res.write(':\n\n'), 15000);
     req.on('close', () => { clearInterval(ping); if (i >= 0) r.ps[i].res = null; else r.sp = r.sp.filter(s => s.res !== res); bc(r); });
