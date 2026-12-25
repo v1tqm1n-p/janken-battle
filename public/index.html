@@ -54,6 +54,27 @@ input{font:inherit;width:100%;padding:12px;border:4px solid var(--ink);border-ra
 .shk{animation:shk .22s infinite alternate}@keyframes shk{from{transform:translateY(-16px) rotate(-8deg)}to{transform:translateY(16px) rotate(8deg)}}
 .pop{animation:pop .4s}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.45)}100%{transform:scale(1)}}
 #fx .fh.win{filter:drop-shadow(0 0 16px #ffe14d);transform:scale(1.3)}#fx .fh.lose{opacity:.45}
+
+/* ---- バトル画面をスクロールなしに収めるコンパクト表示 ---- */
+.bt .tm{height:18px;margin:4px 0}.bt .tm b{font-size:12px;line-height:12px}
+.bt .who{margin-top:4px;padding:3px 8px;font-size:13px;border-width:3px;margin-bottom:-3px}
+.bt .card{padding:6px;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
+.chd{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.chd .art{width:60px;height:60px;flex:none;max-width:none;margin:0;border-width:2px;border-radius:10px}.chd .cinfo{flex:1;min-width:0}
+.bt .nm{font-size:15px}.bt .bar{height:9px;margin:2px 0 3px;border-width:2px}.bt .tr{font-size:11px;padding:2px 5px;margin:0}
+.chips .ch{display:inline-block;color:#fff;border-radius:8px;padding:2px 8px;margin:2px 3px 0 0;border:2px solid var(--ink);font-size:13px;text-shadow:1px 1px 0 var(--ink)}
+.ch.g{background:var(--g)}.ch.c{background:var(--c)}.ch.p{background:var(--p)}.ch.lock{opacity:.4;text-decoration:line-through}
+.bt .mv{padding:5px 8px;font-size:13px;margin:3px 0}
+.bt .mv.btn{font-size:16px;padding:8px 10px;box-shadow:3px 3px 0 var(--ink)}
+.mv.lock{opacity:.35;filter:grayscale(.7)}
+.bt .vs{font-size:11px;margin:3px 2px;min-height:28px;line-height:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:none}
+.bt .ult{margin:3px 0}.bt .ult button{font-size:14px;padding:5px 14px;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
+.bt .note{font-size:11px;text-align:center;margin:2px 0}
+.bt .wait{padding:6px;font-size:15px}.bt .dec{font-size:16px}
+@media (max-height:680px){.chd .art{width:48px;height:48px}.bt .mv.btn{padding:6px 10px}.bt .tr{display:none}}
+#app{display:flow-root}
+body{padding-bottom:12px!important}
+@media (max-height:620px){.top{display:none}.bt .note{display:none}.bt .mv.btn{padding:5px 10px;font-size:15px}.bt .mv{margin:2px 0}.bt .vs{min-height:0;-webkit-line-clamp:1;margin:2px}.bt .tm{height:14px;margin:2px 0}.chd .art{width:42px;height:42px}.bt .ult{margin:2px 0}.bt .ult button{padding:2px 12px}.bt .who{padding:2px 8px;margin-top:2px}.bt .bar{margin:1px 0}.bt .nm{font-size:14px}}
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),H={g:['グー','✊'],c:['チョキ','✌️'],p:['パー','✋']},BEAT={g:'c',c:'p',p:'g'};
@@ -103,6 +124,11 @@ function card(id,hp,o={}){const m=MM[id],t=TR[m.t];hp=hp??m.hp;
  <div class="cbody"><div class="art">${art(m)}</div><div class="cinfo"><div class="tr"><b>【${t[0]}】</b>${t[1]}</div>
  ${m.mv.map((v,i)=>`<div class="mv ${v[0]} ${o.btn?'btn tap':''} ${o.sel===i?'sel':''}" ${o.btn?`data-mv="${i}"`:''}><span>${o.sel===i?'✔ ':''}${H[v[0]][1]} ${v[1]}</span><em>${v[2]}</em></div>`).join('')}
  <div class="sp">素早さ ${m.s}</div></div></div></div>`}
+const cardC=(id,hp,o={})=>{const m=MM[id],t=TR[m.t];hp=hp??m.hp;
+ const head=`<div class="chd"><div class="art">${art(m)}</div><div class="cinfo"><div class="nm"><b>${m.n}</b><span>HP ${hp}/${m.hp} ⚡${m.s}</span></div><div class="bar"><i style="width:${hp/m.hp*100}%"></i></div><div class="tr"><b>【${t[0]}】</b>${t[1]}</div></div></div>`;
+ const mv=o.mini?`<div class="chips">${m.mv.map((v,i)=>`<span class="ch ${v[0]} ${o.lock===i?'lock':''}">${H[v[0]][1]}${v[2]}</span>`).join('')}</div>`
+  :m.mv.map((v,i)=>{const lk=o.lock===i,on=o.btn&&!lk;return `<div class="mv ${v[0]} ${on?'btn tap':''} ${o.sel===i?'sel':''} ${lk?'lock':''}" ${on?`data-mv="${i}"`:''}><span>${o.sel===i?'✔ ':''}${H[v[0]][1]} ${v[1]}${lk?' (れんぞく不可)':''}</span><em>${v[2]}</em></div>`}).join('');
+ return `<div class="card ${o.cls||''} ${hp<=0?'dead':''}">${head}${mv}</div>`};
 const mini=(m,n,tap)=>`<div class="card mini ${tap?'tap':''} ${n?'on':''}" data-pick="${m.id}">${n?`<div class="badge">${n}</div>`:''}<div class="nm"><b>${m.n}</b></div><div class="art">${art(m)}</div>
  <div>HP${m.hp} 素早${m.s}</div><div>${m.mv.map(v=>`<span class="ch" style="background:var(--${v[0]})">${H[v[0]][1]}${v[2]}</span>`).join('')}</div><div>【${TR[m.t][0]}】${TR[m.t][1]}</div></div>`;
 const who=(p,isMe,other)=>`<div class="who ${isMe?'me':'op'}"><span>${isMe?'🙂 あなた':'👾 あいて'}：${esc(p.name)}</span><span>たおした ${ko(other)}/2</span></div>`;
@@ -122,22 +148,20 @@ function render(){const A=$('#app');
   else if(spec)h+=`<div class="box wait">みんなが選んでいます…</div>`;
   else h+=`<div class="box wait">モンスターを3体えらぼう!<br><small>1番目が先発。タップ順がそのまま出番順</small></div><div class="grid">${MONS.map(m=>mini(m,sel.indexOf(m.id)+1,true)).join('')}</div><div style="position:sticky;bottom:8px;margin-top:12px"><button class="big tap" id="ok" ${sel.length<3?'disabled':''}>この3体で決定! (${sel.length}/3)</button></div>`}
  else{
-  const mc=me.team[me.act],oc=op.team[op.act],needRep=S.ph==='replace'&&mc.hp<=0&&!me.ready&&!spec;
-  if(S.ph!=='over')h+=tmr();
-  h+=who(op,false,me)+`<div class="bench">${op.team.map((c,i)=>`<div class="dot ${c.hp<=0?'x':''}">${i===op.act?'▶':''}${MM[c.id].n}</div>`).join('')}</div>`;
-  h+=card(oc.id,oc.hp,{cls:'opc',cp:true});
-  if(S.last){const L=S.last,E=x=>H[x]?H[x][1]:'🔄';
-   h+=`<div class="log"><div class="hands">${E(L.hs[ME])} VS ${E(L.hs[1-ME])}</div>${L.lines.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`}
-  h+=`<div class="vs">⚔️ VS ⚔️</div>`+who(me,true,op);
-  if(S.ph==='over')h+=`<div class="card mec" style="border-radius:0 0 16px 16px"><div class="win">${S.win===2?'🤝 ひきわけ!':spec?esc(S.ps[S.win].name)+'の勝ち!':S.win===ME?'🎉 かち!!':'😭 まけ…'}</div></div><div style="margin-top:12px"><button class="big tap" id="again" ${me.ready?'disabled':''}>${me.ready?'あいてを待っています…':'もういっかい!'}</button></div>`;
-  else if(needRep)h+=`<div class="card mec"><div class="wait">たおれた! 次に出すモンスターをえらぼう</div>${swBtns(me,'rep')}</div>`;
+  const mc=me.team[me.act],oc=op.team[op.act],needRep=S.ph==='replace'&&mc.hp<=0&&!me.ready&&!spec,hr=p=>p.team.map(c=>c.hp>0?'❤️':'💀').join(''),L=S.last;
+  let b='<div class="bt">';
+  if(S.ph!=='over')b+=tmr();
+  b+=`<div class="who op"><span>👾 あいて：${esc(op.name)}</span><span>${hr(op)}</span></div>`+cardC(oc.id,oc.hp,{cls:'opc',mini:true,lock:oc.last});
+  b+=`<div class="vs">${L?esc(L.lines.join(' ')):'⚔️ VS ⚔️'}</div>`;
+  b+=`<div class="who me"><span>🙂 あなた：${esc(me.name)}</span><span>${hr(me)}</span></div>`;
+  if(S.ph==='over')b+=`<div class="card mec"><div class="win">${S.win===2?'🤝 ひきわけ!':spec?esc(S.ps[S.win].name)+'の勝ち!':S.win===ME?'🎉 かち!!':'😭 まけ…'}</div></div><div style="margin-top:10px"><button class="big tap" id="again" ${me.ready?'disabled':''}>${me.ready?'あいてを待っています…':'もういっかい!'}</button></div>`;
+  else if(needRep)b+=`<div class="card mec"><div class="wait">たおれた! 次に出すモンスターをえらぼう</div>${swBtns(me,'rep')}</div>`;
   else{const canAct=!me.ready&&S.ph==='battle'&&!spec;
-   h+=card(mc.id,mc.hp,{cls:'mec',btn:canAct,sel:me.ready?myCh&&myCh.mv:undefined});
-   if(S.ph==='replace')h+=`<div class="box wait">あいてが交代を選んでいます…</div>`;
-   else if(me.ready&&!spec)h+=`<div class="box wait dec">${myCh?myCh.t:'決定しました!'}<br><small>あいての手を待っています…</small></div>`;
-   else if(canAct)h+=`<div class="ult"><button class="tap ${ult?'on':''}" id="ult" ${me.ult?'':'disabled'}>🔥 必殺 ${me.ult?(ult?'ON! ダメージ2倍':'(1回だけ)'):'つかった'}</button></div>
-     <div style="text-align:center;font-size:13px;margin:6px 0">▼ 交代(この回は攻撃できず、相手の技を半分ダメージで受ける)</div>${swBtns(me,'sw')}`}
-  h+=`<div class="bench">${me.team.map((c,i)=>`<div class="dot ${c.hp<=0?'x':''}">${i===me.act?'▶':''}${MM[c.id].n} ${c.hp}</div>`).join('')}</div>`}
+   b+=cardC(mc.id,mc.hp,{cls:'mec',btn:canAct,sel:me.ready?myCh&&myCh.mv:undefined,lock:mc.last});
+   if(S.ph==='replace')b+=`<div class="box wait" style="margin:6px 0">あいてが交代を選んでいます…</div>`;
+   else if(me.ready&&!spec)b+=`<div class="box wait dec" style="margin:6px 0">${myCh?myCh.t:'決定しました!'}<br><small>あいての手を待っています…</small></div>`;
+   else if(canAct)b+=`<div class="ult"><button class="tap ${ult?'on':''}" id="ult" ${me.ult?'':'disabled'}>🔥 必殺 ${me.ult?(ult?'ON! ダメージ2倍':'(1回だけ)'):'つかった'}</button></div><div class="note">▼ 交代すると攻撃できず、あいての技を半分で受ける</div>${swBtns(me,'sw')}`}
+  h+=b+'</div>'}
  A.innerHTML=h;
  const g=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  g('#ok',()=>{if(busy)return;const ids=sel.slice();me.ready=true;me.team=ids.map(id=>({id,hp:MM[id].hp}));sel=[];render();post({t:'pick',ids})});
@@ -145,7 +169,7 @@ function render(){const A=$('#app');
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pick],[data-mv],[data-sw],[data-rep]');if(!t||!S||busy)return;const d=t.dataset,me=S.ps[ME];
  if(d.pick){const i=sel.indexOf(d.pick);if(i>=0)sel.splice(i,1);else if(sel.length<3)sel.push(d.pick);render()}
- else if(d.mv!=null){const i=+d.mv,v=MM[me.team[me.act].id].mv[i];myCh={mv:i,t:`「${H[v[0]][1]} ${v[1]}」${ult?'(🔥必殺)':''}に決定しました!`};me.ready=true;const u=ult;ult=false;render();post({t:'move',mv:i,ult:u})}
+ else if(d.mv!=null){const i=+d.mv,v=MM[me.team[me.act].id].mv[i];if(me.team[me.act].last===i)return;myCh={mv:i,t:`「${H[v[0]][1]} ${v[1]}」${ult?'(🔥必殺)':''}に決定しました!`};me.ready=true;const u=ult;ult=false;render();post({t:'move',mv:i,ult:u})}
  else if(d.sw!=null){const i=+d.sw;myCh={t:`「🔄 ${MM[me.team[i].id].n}に交代」に決定しました!`};me.ready=true;render();post({t:'move',sw:i})}
  else if(d.rep!=null){const i=+d.rep;myCh={t:`「${MM[me.team[i].id].n}」を出します!`};me.ready=true;render();post({t:'rep',i})}});
 const post=a=>fetch('/act',{method:'POST',body:JSON.stringify({r:CODE,id:PID,a})});
