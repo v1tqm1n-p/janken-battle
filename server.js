@@ -49,6 +49,7 @@ function atk(r, i, mult, L) {
 
 function resolve(r) {
   const L = [];
+  r.ps.forEach(p => { cur(p).last = p.ch.sw == null ? p.ch.mv : null; }); // 連続使用禁止の記録
   r.ps.forEach(p => { if (p.ch.ult) p.ult = false; });
   const hs = r.ps.map(p => p.ch.sw != null ? 'x' : MM[cur(p).id].mv[p.ch.mv][0]);
   r.ps.forEach(p => { if (p.ch.sw != null) { p.act = p.ch.sw; L.push(`${p.name}は${MM[cur(p).id].n}に交代!`); } });
@@ -83,7 +84,7 @@ function act0(r, i, a) {
   } else if (r.ph === 'battle' && a.t === 'move' && !p.ready) {
     const ch = {mv:null, sw:null, ult:false};
     if (a.sw != null) { const c = p.team[a.sw]; if (!c || c.hp <= 0 || a.sw === p.act) return; ch.sw = a.sw; }
-    else { if (![0, 1, 2].includes(a.mv)) return; ch.mv = a.mv; ch.ult = !!a.ult && p.ult; }
+    else { if (![0, 1, 2].includes(a.mv) || cur(p).last === a.mv) return; ch.mv = a.mv; ch.ult = !!a.ult && p.ult; }
     p.ch = ch; p.ready = true;
     if (both()) resolve(r);
   } else if (r.ph === 'replace' && a.t === 'rep' && !p.ready && cur(p).hp <= 0) {
@@ -110,7 +111,7 @@ function expire(r) {
   for (let i = 0; i < 2; i++) {
     const p = r.ps[i]; if (!p || p.ready || key(r) !== k) continue;
     if (r.ph === 'pick') act(r, i, {t:'pick', ids:MONS.map(m => m.id).sort(() => Math.random() - .5).slice(0, 3)});
-    else if (r.ph === 'battle') act(r, i, {t:'move', mv:Math.floor(Math.random() * 3)});
+    else if (r.ph === 'battle') { const ok = [0, 1, 2].filter(x => x !== cur(p).last); act(r, i, {t:'move', mv:ok[Math.floor(Math.random() * ok.length)]}); }
     else if (r.ph === 'replace' && cur(p).hp <= 0) act(r, i, {t:'rep', i:p.team.findIndex(c => c.hp > 0)});
   }
 }
